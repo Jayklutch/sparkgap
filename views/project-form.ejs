@@ -1,0 +1,104 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/nav', { user }) %>
+
+<main class="page page-narrow">
+  <div class="page-header">
+    <div>
+      <a href="<%= isNew ? '/projects' : '/projects/' + project.id %>" class="back-link">&larr; <%= isNew ? 'All projects' : 'Back to project' %></a>
+      <h1><%= isNew ? 'New Project' : 'Edit Project' %></h1>
+    </div>
+  </div>
+
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <form method="POST" action="<%= isNew ? '/projects' : '/projects/' + project.id %>" class="form-grid">
+    <fieldset>
+      <legend>Project Details</legend>
+      <label class="span-2">Project Name *
+        <input type="text" name="project_name" required value="<%= project.project_name || '' %>" />
+      </label>
+      <label class="span-2">Address
+        <input type="text" name="address" value="<%= project.address || '' %>" />
+      </label>
+      <label>Main Contractor
+        <input type="text" name="main_contractor" value="<%= project.main_contractor || '' %>" />
+      </label>
+      <label>Work Order Number
+        <input type="text" name="work_order_number" value="<%= project.work_order_number || '' %>" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Contact</legend>
+      <label>Contact Name
+        <input type="text" name="contact_name" value="<%= project.contact_name || '' %>" />
+      </label>
+      <label>Contact Email
+        <input type="email" name="contact_email" value="<%= project.contact_email || '' %>" />
+      </label>
+      <label>Contact Phone
+        <input type="text" name="contact_phone" value="<%= project.contact_phone || '' %>" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Scope Required</legend>
+      <div class="checkbox-row">
+        <label class="checkbox-label"><input type="checkbox" name="security_needed" <%= project.security_needed ? 'checked' : '' %> /> Security</label>
+        <label class="checkbox-label"><input type="checkbox" name="electrical_needed" <%= project.electrical_needed ? 'checked' : '' %> /> Electrical</label>
+        <label class="checkbox-label"><input type="checkbox" name="data_needed" <%= project.data_needed ? 'checked' : '' %> /> Data</label>
+        <label class="checkbox-label"><input type="checkbox" name="mechanical_needed" <%= project.mechanical_needed ? 'checked' : '' %> /> Mechanical</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Quoting & Status</legend>
+      <label>Date Quote Issued
+        <input type="date" name="date_quote_issued" value="<%= project.date_quote_issued || '' %>" />
+      </label>
+      <label>Date Quote Due
+        <input type="date" name="date_quote_due" value="<%= project.date_quote_due || '' %>" />
+      </label>
+      <label>Status
+        <select name="status">
+          <% statuses.forEach(function(s) { %>
+            <option value="<%= s %>" <%= project.status === s ? 'selected' : '' %>><%= s %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Start Date
+        <input type="date" name="start_date" value="<%= project.start_date || '' %>" />
+      </label>
+      <label>Progress (%)
+        <input type="number" name="progress_percentage" min="0" max="100" value="<%= project.progress_percentage != null ? project.progress_percentage : 0 %>" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Financials</legend>
+      <label>Project Amount ($)
+        <input type="number" step="0.01" name="project_amount" value="<%= project.project_amount != null ? project.project_amount : '' %>" />
+      </label>
+      <label>Project Profit ($)
+        <input type="number" step="0.01" name="project_profit" value="<%= project.project_profit != null ? project.project_profit : '' %>" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Notes</legend>
+      <label class="span-2">Notes
+        <textarea name="notes" rows="3"><%= project.notes || '' %></textarea>
+      </label>
+      <label class="span-2">Internal Notes
+        <textarea name="internal_notes" rows="3"><%= project.internal_notes || '' %></textarea>
+      </label>
+    </fieldset>
+
+    <div class="form-actions span-2">
+      <button type="submit" class="btn btn-primary"><%= isNew ? 'Create Project' : 'Save Changes' %></button>
+      <a href="<%= isNew ? '/projects' : '/projects/' + project.id %>" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</main>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,90 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/nav', { user }) %>
+
+<main class="page">
+  <div class="page-header">
+    <h1>Projects</h1>
+    <a href="/projects/new" class="btn btn-primary">+ New Project</a>
+  </div>
+
+  <div class="summary-row">
+    <div class="summary-tile">
+      <span class="summary-num"><%= summary.total %></span>
+      <span class="summary-label">Total Projects</span>
+    </div>
+    <div class="summary-tile">
+      <span class="summary-num"><%= summary.quoting %></span>
+      <span class="summary-label">Quoting</span>
+    </div>
+    <div class="summary-tile">
+      <span class="summary-num"><%= summary.inProgress %></span>
+      <span class="summary-label">In Progress</span>
+    </div>
+    <div class="summary-tile">
+      <span class="summary-num"><%= summary.won %></span>
+      <span class="summary-label">Won</span>
+    </div>
+    <div class="summary-tile">
+      <span class="summary-num">$<%= summary.totalValue.toLocaleString(undefined, {maximumFractionDigits: 0}) %></span>
+      <span class="summary-label">Total Value</span>
+    </div>
+  </div>
+
+  <form class="filter-bar" method="GET" action="/projects">
+    <input type="text" name="q" placeholder="Search name, contractor, address, WO#..." value="<%= q %>" />
+    <select name="status">
+      <option value="">All statuses</option>
+      <% statuses.forEach(function(s) { %>
+        <option value="<%= s %>" <%= filterStatus === s ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <% if (q || filterStatus) { %><a href="/projects" class="btn btn-ghost">Clear</a><% } %>
+  </form>
+
+  <% if (projects.length === 0) { %>
+    <div class="empty-state">
+      <p>No projects yet.</p>
+      <a href="/projects/new" class="btn btn-primary">Create your first project</a>
+    </div>
+  <% } else { %>
+  <div class="project-grid">
+    <% projects.forEach(function(p) { %>
+      <a class="project-card" href="/projects/<%= p.id %>">
+        <div class="project-card-top">
+          <h2><%= p.project_name %></h2>
+          <span class="badge badge-status-<%= p.status.replace(/\s+/g,'-').toLowerCase() %>"><%= p.status %></span>
+        </div>
+        <div class="project-card-meta">
+          <span><%= p.main_contractor || '—' %></span>
+          <% if (p.address) { %><span class="dot">·</span><span><%= p.address %></span><% } %>
+        </div>
+
+        <div class="scope-tags">
+          <% if (p.security_needed) { %><span class="tag">Security</span><% } %>
+          <% if (p.electrical_needed) { %><span class="tag">Electrical</span><% } %>
+          <% if (p.data_needed) { %><span class="tag">Data</span><% } %>
+          <% if (p.mechanical_needed) { %><span class="tag">Mechanical</span><% } %>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" style="width: <%= p.progress_percentage %>%"></div>
+        </div>
+        <div class="project-card-bottom">
+          <span><%= p.progress_percentage %>% complete</span>
+          <% if (p.date_quote_due) { %>
+            <span class="<%= p.days_till_due !== null && p.days_till_due < 0 ? 'text-danger' : (p.days_till_due !== null && p.days_till_due <= 3 ? 'text-warning' : '') %>">
+              <%= p.days_till_due < 0 ? Math.abs(p.days_till_due) + ' days overdue' : p.days_till_due + ' days till due' %>
+            </span>
+          <% } else { %><span>&nbsp;</span><% } %>
+        </div>
+        <div class="project-card-amount">
+          <% if (p.project_amount != null) { %>$<%= Number(p.project_amount).toLocaleString(undefined, {maximumFractionDigits:0}) %><% } else { %>—<% } %>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+  <% } %>
+</main>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,20 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/projects">
+      <span class="brand-mark">Syncro</span>
+      <span class="brand-name">SparkGap</span>
+    </a>
+    <% if (user) { %>
+    <nav class="topnav">
+      <a href="/projects">Projects</a>
+      <a href="/projects/new" class="topnav-cta">+ New Project</a>
+      <% if (user.role === 'admin') { %><a href="/users">Users</a><% } %>
+      <a href="/account">My Account</a>
+      <span class="topnav-user">Hi, <%= user.name %></span>
+      <form action="/logout" method="POST" class="inline-form">
+        <button type="submit" class="link-btn">Log out</button>
+      </form>
+    </nav>
+    <% } %>
+  </div>
+</header>

@@ -1,0 +1,10 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/nav', { user: typeof user !== 'undefined' ? user : null }) %>
+<main class="page">
+  <div class="empty-state">
+    <h1><%= title %></h1>
+    <p><%= message %></p>
+    <a href="/projects" class="btn btn-primary">Go to Projects</a>
+  </div>
+</main>
+<%- include('partials/foot') %>

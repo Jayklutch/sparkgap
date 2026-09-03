@@ -1,0 +1,55 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/nav', { user }) %>
+
+<main class="page page-narrow">
+  <div class="page-header"><h1>Manage Users</h1></div>
+
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <section class="detail-panel">
+    <h3>Add User</h3>
+    <form method="POST" action="/users" class="form-grid">
+      <label>Name
+        <input type="text" name="name" required />
+      </label>
+      <label>Email
+        <input type="email" name="email" required />
+      </label>
+      <label>Temporary Password
+        <input type="password" name="password" required minlength="8" />
+      </label>
+      <label>Role
+        <select name="role">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </label>
+      <div class="form-actions span-2">
+        <button type="submit" class="btn btn-primary">Add User</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="detail-panel">
+    <h3>Existing Users</h3>
+    <table class="simple-table">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+      <tbody>
+        <% users.forEach(function(u) { %>
+        <tr>
+          <td><%= u.name %></td>
+          <td><%= u.email %></td>
+          <td><%= u.role %></td>
+          <td>
+            <form method="POST" action="/users/<%= u.id %>/delete" onsubmit="return confirm('Remove this user?');" class="inline-form">
+              <button type="submit" class="link-btn link-btn-danger">Remove</button>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

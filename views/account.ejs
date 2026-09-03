@@ -1,0 +1,29 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/nav', { user }) %>
+
+<main class="page page-narrow">
+  <div class="page-header"><h1>My Account</h1></div>
+
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+  <% if (success) { %><div class="alert alert-success"><%= success %></div><% } %>
+
+  <section class="detail-panel">
+    <h3>Change Password</h3>
+    <form method="POST" action="/account/password" class="form-grid">
+      <label class="span-2">Current Password
+        <input type="password" name="current_password" required />
+      </label>
+      <label>New Password
+        <input type="password" name="new_password" required minlength="8" />
+      </label>
+      <label>Confirm New Password
+        <input type="password" name="confirm_password" required minlength="8" />
+      </label>
+      <div class="form-actions span-2">
+        <button type="submit" class="btn btn-primary">Update Password</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

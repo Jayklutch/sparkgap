@@ -1,0 +1,21 @@
+<%- include('partials/head', { title }) %>
+<div class="auth-screen">
+  <div class="auth-card">
+    <div class="brand auth-brand">
+      <span class="brand-mark">Syncro</span>
+      <span class="brand-name">SparkGap</span>
+    </div>
+    <h1>Log in</h1>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <form method="POST" action="/login">
+      <label>Email
+        <input type="email" name="email" required autofocus />
+      </label>
+      <label>Password
+        <input type="password" name="password" required />
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,88 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/nav', { user }) %>
+
+<main class="page">
+  <div class="page-header">
+    <div>
+      <a href="/projects" class="back-link">&larr; All projects</a>
+      <h1><%= project.project_name %></h1>
+      <span class="badge badge-status-<%= project.status.replace(/\s+/g,'-').toLowerCase() %>"><%= project.status %></span>
+    </div>
+    <div class="page-actions">
+      <a href="/projects/<%= project.id %>/edit" class="btn btn-secondary">Edit</a>
+      <form action="/projects/<%= project.id %>/delete" method="POST" onsubmit="return confirm('Delete this project? This cannot be undone.');" class="inline-form">
+        <button type="submit" class="btn btn-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <section class="detail-panel">
+      <h3>Site & Contact</h3>
+      <dl class="detail-list">
+        <dt>Address</dt><dd><%= project.address || '—' %></dd>
+        <dt>Main Contractor</dt><dd><%= project.main_contractor || '—' %></dd>
+        <dt>Contact Name</dt><dd><%= project.contact_name || '—' %></dd>
+        <dt>Contact Email</dt><dd><%= project.contact_email ? `<a href="mailto:${project.contact_email}">${project.contact_email}</a>` : '—' %></dd>
+        <dt>Contact Phone</dt><dd><%= project.contact_phone || '—' %></dd>
+      </dl>
+    </section>
+
+    <section class="detail-panel">
+      <h3>Scope Required</h3>
+      <div class="scope-tags scope-tags-lg">
+        <span class="tag <%= project.security_needed ? 'tag-on' : 'tag-off' %>">Security</span>
+        <span class="tag <%= project.electrical_needed ? 'tag-on' : 'tag-off' %>">Electrical</span>
+        <span class="tag <%= project.data_needed ? 'tag-on' : 'tag-off' %>">Data</span>
+        <span class="tag <%= project.mechanical_needed ? 'tag-on' : 'tag-off' %>">Mechanical</span>
+      </div>
+    </section>
+
+    <section class="detail-panel">
+      <h3>Quoting</h3>
+      <dl class="detail-list">
+        <dt>Date Quote Issued</dt><dd><%= project.date_quote_issued || '—' %></dd>
+        <dt>Date Quote Due</dt><dd><%= project.date_quote_due || '—' %></dd>
+        <dt>Days Till Due</dt>
+        <dd>
+          <% if (project.days_till_due === null) { %>—<% } else if (project.days_till_due < 0) { %>
+            <span class="text-danger"><%= Math.abs(project.days_till_due) %> days overdue</span>
+          <% } else { %><%= project.days_till_due %><% } %>
+        </dd>
+        <dt>Work Order #</dt><dd><%= project.work_order_number || '—' %></dd>
+      </dl>
+    </section>
+
+    <section class="detail-panel">
+      <h3>Delivery</h3>
+      <dl class="detail-list">
+        <dt>Start Date</dt><dd><%= project.start_date || '—' %></dd>
+        <dt>Progress</dt>
+        <dd>
+          <div class="progress-track progress-track-detail">
+            <div class="progress-fill" style="width: <%= project.progress_percentage %>%"></div>
+          </div>
+          <%= project.progress_percentage %>%
+        </dd>
+      </dl>
+    </section>
+
+    <section class="detail-panel">
+      <h3>Financials</h3>
+      <dl class="detail-list">
+        <dt>Project Amount</dt><dd><%= project.project_amount != null ? '$' + Number(project.project_amount).toLocaleString() : '—' %></dd>
+        <dt>Project Profit</dt><dd><%= project.project_profit != null ? '$' + Number(project.project_profit).toLocaleString() : '—' %></dd>
+      </dl>
+    </section>
+
+    <% if (project.notes || project.internal_notes) { %>
+    <section class="detail-panel detail-panel-wide">
+      <h3>Notes</h3>
+      <% if (project.notes) { %><p class="notes-block"><strong>Notes:</strong><br><%= project.notes %></p><% } %>
+      <% if (project.internal_notes) { %><p class="notes-block"><strong>Internal Notes:</strong><br><%= project.internal_notes %></p><% } %>
+    </section>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/foot') %>
