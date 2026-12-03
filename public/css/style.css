@@ -60,12 +60,12 @@ a:hover { text-decoration: underline; }
 .topnav a { color: #cfe0f5; font-size: 13px; font-weight: 500; }
 .topnav a:hover { color: #fff; text-decoration: none; }
 .topnav-cta {
-  background: var(--blue);
+  background: var(--brand-red);
   color: #fff !important;
   padding: 7px 14px;
   border-radius: 6px;
 }
-.topnav-cta:hover { background: #1662ab; }
+.topnav-cta:hover { background: var(--brand-red-dark); }
 .topnav-user { color: #9db6d6; font-size: 13px; }
 .link-btn {
   background: none; border: none; color: #cfe0f5; font-size: 13px; font-weight: 500;
@@ -245,7 +245,7 @@ textarea { resize: vertical; }
 /* --- Auth screen --- */
 .auth-screen {
   min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(160deg, var(--navy) 0%, var(--navy-dark) 100%);
+  background: linear-gradient(160deg, #3a3a3a 0%, #1e1e1e 100%);
 }
 .auth-card {
   background: #fff; border-radius: 10px; padding: 34px 32px;
