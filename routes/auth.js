@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const db = require('../db/init');
 const { requireLogin, requireAdmin } = require('../middleware/auth');
+const { checkLoginLimit, recordFailure, recordSuccess } = require('../middleware/loginLimiter');
 
 const router = express.Router();
 
@@ -14,14 +15,17 @@ router.get('/login', (req, res) => {
   res.render('login', { error: null, title: 'Log In' });
 });
 
-router.post('/login', (req, res) => {
+router.post('/login', checkLoginLimit, (req, res) => {
   const email = str(req.body.email).trim().toLowerCase();
   const password = str(req.body.password);
   const user = email ? db.findOne('users', (u) => u.email === email) : null;
 
   if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+    recordFailure(req.ip);
     return res.status(401).render('login', { error: 'Invalid email or password.', title: 'Log In' });
   }
+
+  recordSuccess(req.ip);
 
   req.session.userId = user.id;
   req.session.name = user.name;
