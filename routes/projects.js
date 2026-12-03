@@ -15,9 +15,14 @@ const STATUSES = [
   'Complete',
 ];
 
-function daysTillDue(dueDateStr) {
-  if (!dueDateStr) return null;
-  const due = new Date(dueDateStr + 'T00:00:00');
+// Once a job reaches one of these statuses, the "quote due" countdown is no
+// longer relevant — we're past quoting and into delivery, so the
+// "completion due" countdown takes over instead.
+const IN_DELIVERY_STATUSES = ['In Progress', 'On Hold', 'Complete'];
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const due = new Date(dateStr + 'T00:00:00');
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const diffMs = due - today;
@@ -25,9 +30,12 @@ function daysTillDue(dueDateStr) {
 }
 
 function withComputed(project) {
+  const inDelivery = IN_DELIVERY_STATUSES.includes(project.status);
   return {
     ...project,
-    days_till_due: daysTillDue(project.date_quote_due),
+    days_till_due: daysUntil(project.date_quote_due),
+    days_till_completion: daysUntil(project.completion_due_date),
+    in_delivery: inDelivery,
   };
 }
 
@@ -58,6 +66,7 @@ function readForm(body) {
     status: STATUSES.includes(body.status) ? body.status : 'Quoting',
     work_order_number: (body.work_order_number || '').trim(),
     start_date: body.start_date || null,
+    completion_due_date: body.completion_due_date || null,
     progress_percentage: Math.max(0, Math.min(100, Number(body.progress_percentage) || 0)),
     project_amount: numOrNull(body.project_amount),
     project_profit: numOrNull(body.project_profit),

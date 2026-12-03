@@ -23,7 +23,17 @@ router.post('/login', (req, res) => {
   req.session.email = user.email;
   req.session.role = user.role;
 
-  res.redirect('/');
+  console.log('[login-debug] sessionID before save:', req.sessionID, 'cookie.secure:', req.session.cookie.secure);
+
+  req.session.save((err) => {
+    console.log('[login-debug] save callback fired. err:', err, 'sessionID:', req.sessionID);
+    if (err) {
+      console.error('Session save failed on login:', err);
+      return res.status(500).render('login', { error: 'Something went wrong logging you in. Please try again.', title: 'Log In' });
+    }
+    console.log('[login-debug] about to redirect, response headers so far:', res.getHeaders());
+    res.redirect('/');
+  });
 });
 
 router.post('/logout', (req, res) => {

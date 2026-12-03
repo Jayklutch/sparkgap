@@ -43,12 +43,14 @@
       <dl class="detail-list">
         <dt>Date Quote Issued</dt><dd><%= project.date_quote_issued || '—' %></dd>
         <dt>Date Quote Due</dt><dd><%= project.date_quote_due || '—' %></dd>
+        <% if (!project.in_delivery) { %>
         <dt>Days Till Due</dt>
         <dd>
           <% if (project.days_till_due === null) { %>—<% } else if (project.days_till_due < 0) { %>
             <span class="text-danger"><%= Math.abs(project.days_till_due) %> days overdue</span>
           <% } else { %><%= project.days_till_due %><% } %>
         </dd>
+        <% } %>
         <dt>Work Order #</dt><dd><%= project.work_order_number || '—' %></dd>
       </dl>
     </section>
@@ -57,6 +59,15 @@
       <h3>Delivery</h3>
       <dl class="detail-list">
         <dt>Start Date</dt><dd><%= project.start_date || '—' %></dd>
+        <% if (project.in_delivery) { %>
+        <dt>Project Completion Due</dt><dd><%= project.completion_due_date || '—' %></dd>
+        <dt>Days Till Completion Required</dt>
+        <dd>
+          <% if (project.days_till_completion === null) { %>—<% } else if (project.days_till_completion < 0) { %>
+            <span class="text-danger"><%= Math.abs(project.days_till_completion) %> days overdue</span>
+          <% } else { %><%= project.days_till_completion %><% } %>
+        </dd>
+        <% } %>
         <dt>Progress</dt>
         <dd>
           <div class="progress-track progress-track-detail">

@@ -12,6 +12,13 @@ const projectRoutes = require('./routes/projects');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Trust the X-Forwarded-Proto header from nginx so Express knows a request
+// that arrived over HTTPS is actually secure, even though nginx forwards it
+// to this app as plain HTTP internally. Without this, "secure" cookies
+// (COOKIE_SECURE=true) never get sent, since Express thinks every request
+// is insecure.
+app.set('trust proxy', 1);
+
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -22,7 +29,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(
   session({
-    store: new FileStore({ path: path.join(__dirname, 'sessions'), logFn: () => {} }),
+    store: new FileStore({ path: path.join(__dirname, 'sessions'), logFn: console.error }),
     secret: process.env.SESSION_SECRET || 'dev-secret-change-me',
     resave: false,
     saveUninitialized: false,
