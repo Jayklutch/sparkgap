@@ -5,16 +5,21 @@ const { requireLogin, requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
+// Form fields can arrive as arrays/objects (e.g. "email[]=x" or a crafted
+// JSON body). Only accept plain strings; anything else becomes ''.
+const str = (v) => (typeof v === 'string' ? v : '');
+
 router.get('/login', (req, res) => {
   if (req.session.userId) return res.redirect('/');
   res.render('login', { error: null, title: 'Log In' });
 });
 
 router.post('/login', (req, res) => {
-  const { email, password } = req.body;
-  const user = db.findOne('users', (u) => u.email === (email || '').trim().toLowerCase());
+  const email = str(req.body.email).trim().toLowerCase();
+  const password = str(req.body.password);
+  const user = email ? db.findOne('users', (u) => u.email === email) : null;
 
-  if (!user || !bcrypt.compareSync(password || '', user.password_hash)) {
+  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
     return res.status(401).render('login', { error: 'Invalid email or password.', title: 'Log In' });
   }
 
@@ -23,15 +28,11 @@ router.post('/login', (req, res) => {
   req.session.email = user.email;
   req.session.role = user.role;
 
-  console.log('[login-debug] sessionID before save:', req.sessionID, 'cookie.secure:', req.session.cookie.secure);
-
   req.session.save((err) => {
-    console.log('[login-debug] save callback fired. err:', err, 'sessionID:', req.sessionID);
     if (err) {
-      console.error('Session save failed on login:', err);
+      console.error('Session save failed on login:', err.message);
       return res.status(500).render('login', { error: 'Something went wrong logging you in. Please try again.', title: 'Log In' });
     }
-    console.log('[login-debug] about to redirect, response headers so far:', res.getHeaders());
     res.redirect('/');
   });
 });
@@ -56,21 +57,23 @@ router.get('/users', requireLogin, requireAdmin, (req, res) => {
 });
 
 router.post('/users', requireLogin, requireAdmin, (req, res) => {
-  const { name, email, password, role } = req.body;
+  const name = str(req.body.name).trim();
+  const email = str(req.body.email).trim().toLowerCase();
+  const password = str(req.body.password);
+  const role = str(req.body.role);
 
   if (!name || !email || !password) {
     return res.status(400).render('users', { title: 'Manage Users', users: listUsers(), error: 'Name, email, and password are all required.' });
   }
 
-  const normalizedEmail = email.trim().toLowerCase();
-  if (db.findOne('users', (u) => u.email === normalizedEmail)) {
+  if (db.findOne('users', (u) => u.email === email)) {
     return res.status(400).render('users', { title: 'Manage Users', users: listUsers(), error: 'A user with that email already exists.' });
   }
 
   const hash = bcrypt.hashSync(password, 10);
   db.insert('users', {
-    name: name.trim(),
-    email: normalizedEmail,
+    name,
+    email,
     password_hash: hash,
     role: role === 'admin' ? 'admin' : 'user',
   });
@@ -91,13 +94,15 @@ router.get('/account', requireLogin, (req, res) => {
 });
 
 router.post('/account/password', requireLogin, (req, res) => {
-  const { current_password, new_password, confirm_password } = req.body;
+  const current_password = str(req.body.current_password);
+  const new_password = str(req.body.new_password);
+  const confirm_password = str(req.body.confirm_password);
   const user = db.findById('users', req.session.userId);
 
-  if (!user || !bcrypt.compareSync(current_password || '', user.password_hash)) {
+  if (!user || !bcrypt.compareSync(current_password, user.password_hash)) {
     return res.status(400).render('account', { title: 'My Account', error: 'Current password is incorrect.', success: null });
   }
-  if (!new_password || new_password.length < 8) {
+  if (new_password.length < 8) {
     return res.status(400).render('account', { title: 'My Account', error: 'New password must be at least 8 characters.', success: null });
   }
   if (new_password !== confirm_password) {
